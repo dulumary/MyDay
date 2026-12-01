@@ -1,120 +1,89 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+﻿import { Icon } from './components/Icon'
+import { SiteHeader } from './components/SiteHeader'
 import './App.css'
 
+const today = '2026-12-01'
+const weather = { temperature: 8, label: '맑음' }
+const tasks = { total: 5, completed: 3 }
+const diaries = [
+  { date: '2026-11-30', title: '따뜻한 커피로 시작한 월요일', weather: '맑음', icon: 'sun' },
+  { date: '2026-11-29', title: '느긋하게 보낸 주말', weather: '흐림', icon: 'cloud' },
+] as const
+
+const dateFormat = new Intl.DateTimeFormat('ko-KR', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+  timeZone: 'UTC',
+})
+const weekdayFormat = new Intl.DateTimeFormat('ko-KR', { weekday: 'long', timeZone: 'UTC' })
+
+function MoreButton({ section }: { section: string }) {
+  return (
+    <button className="more-button" type="button" aria-label={section + ' 더보기'} disabled>
+      더보기 <Icon name="arrow" />
+    </button>
+  )
+}
+
 function App() {
-  const [count, setCount] = useState(0)
+  const completion = Math.round((tasks.completed / tasks.total) * 100)
+  const date = new Date(today)
 
   return (
     <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+      <SiteHeader currentPage="home" />
+      <main className="shell dashboard">
+        <div className="page-heading">
+          <h1>오늘의 하루</h1>
+          <time dateTime={today}>
+            {dateFormat.format(date)} {weekdayFormat.format(date)}
+          </time>
         </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
+        <div className="dashboard-grid">
+          <div className="summary-column">
+            <section className="card weather-card" aria-labelledby="weather-title">
+              <h2 id="weather-title">오늘의 날씨</h2>
+              <div className="weather-reading">
+                <span className="weather-symbol"><Icon name="sun" /></span>
+                <div>
+                  <p className="temperature">{weather.temperature}°C</p>
+                  <p className="muted">{weather.label}</p>
+                </div>
+              </div>
+            </section>
+            <section className="card" aria-labelledby="tasks-title">
+              <div className="card-heading">
+                <h2 id="tasks-title"><span className="section-icon"><Icon name="tasks" /></span>할 일 요약</h2>
+                <MoreButton section="할 일" />
+              </div>
+              <dl className="task-counts">
+                <div><dt>오늘 할 일</dt><dd>{tasks.total}개</dd></div>
+                <div><dt>완료한 할 일</dt><dd>{tasks.completed}개</dd></div>
+              </dl>
+              <div className="progress-label"><span id="progress-label">완료율</span><strong>{completion}%</strong></div>
+              <progress aria-labelledby="progress-label" value={completion} max={100} />
+            </section>
+          </div>
+          <section className="card diary-card" aria-labelledby="diary-title">
+            <div className="card-heading">
+              <h2 id="diary-title"><span className="section-icon"><Icon name="diary" /></span>최근 일기</h2>
+              <MoreButton section="일기" />
+            </div>
+            <ul className="diary-list">
+              {diaries.map((diary) => (
+                <li key={diary.date}>
+                  <div className="diary-meta">
+                    <time dateTime={diary.date}>{dateFormat.format(new Date(diary.date))}</time>
+                    <span className="weather-tag"><Icon name={diary.icon} />{diary.weather}</span>
+                  </div>
+                  <h3>{diary.title}</h3>
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+      </main>
     </>
   )
 }
