@@ -1,0 +1,51 @@
+.diary-field-label { font-weight: 600; }
+
+.diary-registration-form {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  grid-template-rows: auto auto 1fr auto;
+  align-items: start;
+}
+
+.diary-side-fields {
+  display: grid;
+  gap: 20px;
+  grid-column: 2;
+  grid-row: 1 / 4;
+}
+
+.diary-submit-row { grid-column: 1 / -1; }
+
+@media (max-width: 720px) {
+  .diary-registration-form { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .diary-side-fields { grid-column: auto; grid-row: auto; }
+}
+
+.diary-weather-row, .diary-place-row, .diary-submit-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.diary-weather-row { flex-wrap: wrap; }
+.diary-weather-row p, .diary-submit-row p { font-size: 14px; }
+.diary-submit-row { justify-content: flex-end; flex-wrap: wrap; }
+
+.diary-form-button { padding: 8px 12px; }
+.diary-form-button:not(:disabled) { cursor: pointer; }
+.diary-form-button:disabled { opacity: 0.6; }
+
+.diary-mood-field { min-width: 0; margin: 0; padding: 0; border: 0; }
+.diary-mood-field legend { margin-bottom: 6px; padding: 0; }
+.diary-moods { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.diary-mood {
+  flex-direction: column;
+  justify-content: center;
+  padding-inline: 0;
+  font-size: clamp(10px, calc(1vw + 3px), 13px);
+}
+.diary-mood span { font-size: 24px; }
+.diary-mood[aria-pressed='true'] {
+  border-color: #80581d;
+  background: var(--butter-light);
+  color: #493515;
+}

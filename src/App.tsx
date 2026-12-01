@@ -1,9 +1,13 @@
 ﻿import { Icon } from './components/Icon'
 import { SiteHeader } from './components/SiteHeader'
+import { DiaryDetailPage } from './pages/DiaryDetailPage'
+import { DiaryListPage } from './pages/DiaryListPage'
+import { DiaryRegistrationPage } from './pages/DiaryRegistrationPage'
 import { TaskListPage } from './pages/TaskListPage'
 import { TaskRegistrationPage } from './pages/TaskRegistrationPage'
 import { TaskDetailPage } from './pages/TaskDetailPage'
 import { sampleTasks } from './tasks'
+import { sampleDiaries } from './diaries'
 import './App.css'
 
 const today = '2026-12-01'
@@ -31,6 +35,22 @@ function MoreButton({ section }: { section: string }) {
 }
 
 function App() {
+  if (/^\/diary\/new\/?$/.test(window.location.pathname)) {
+    return <DiaryRegistrationPage />
+  }
+
+  if (/^\/diary\/?$/.test(window.location.pathname)) {
+    return <DiaryListPage />
+  }
+
+  const diaryRoute = /^\/diary\/(\d+)(\/edit)?\/?$/.exec(window.location.pathname)
+  if (diaryRoute) {
+    const id = Number(diaryRoute[1])
+    const diary = diaryRoute[2] && sampleDiaries.find((entry) => entry.id === id)
+    if (diary) return <DiaryRegistrationPage diary={diary} />
+    return <DiaryDetailPage id={id} />
+  }
+
   if (/^\/tasks\/new\/?$/.test(window.location.pathname)) {
     return <TaskRegistrationPage />
   }

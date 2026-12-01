@@ -1,0 +1,34 @@
+.diary-count { margin-bottom: 12px; font-size: 14px; }
+
+.diary-entries {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.diary-entry {
+  display: grid;
+  gap: 8px;
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.diary-entry:hover, .diary-entry:focus-visible { border-color: var(--butter); }
+
+.diary-preview {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  white-space: pre-line;
+}
+
+.diary-empty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+}

@@ -1,0 +1,93 @@
+.diary-detail-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.diary-detail-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 8px;
+}
+
+.card .diary-detail-heading h2 {
+  display: block;
+  font-size: clamp(20px, 3vw, 26px);
+  overflow-wrap: anywhere;
+}
+
+.diary-detail-body { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
+.diary-detail-place h3 { font-size: 16px; }
+.diary-detail-body p { line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.diary-detail-place {
+  padding: 16px;
+  border-radius: 12px;
+  background: #faf7ef;
+  overflow-wrap: anywhere;
+}
+
+.diary-detail-place p { margin-top: 6px; }
+.diary-map-placeholder {
+  display: grid;
+  place-items: center;
+  min-height: 160px;
+  margin-top: 12px;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  background: var(--paper);
+  font-size: 14px;
+}
+
+.diary-detail-actions, .diary-detail-missing {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.diary-detail-missing { justify-content: space-between; }
+.diary-detail-navigation {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  padding: 12px 4px 0;
+  border-top: 1px solid var(--border);
+}
+
+.diary-detail-navigation a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-block: 6px;
+  color: var(--muted);
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.diary-detail-navigation a[href]:is(:hover, :focus-visible) { color: #72501d; text-decoration: underline; text-underline-offset: 4px; }
+.diary-detail-navigation a[aria-disabled='true'] { opacity: 0.5; }
+.diary-navigation-previous { justify-self: start; }
+.diary-navigation-previous svg { transform: rotate(180deg); }
+.diary-navigation-next { justify-self: end; }
+.diary-detail-navigation .diary-navigation-list { color: #72501d; font-weight: 600; }
+.diary-detail-button { padding: 8px 12px; font-size: 14px; text-decoration: none; }
+.diary-detail-button:not(:disabled) { cursor: pointer; }
+.diary-detail-button:disabled { cursor: default; opacity: 0.55; }
+.diary-delete-button { color: #9a372a; border-color: #e5beb5; }
+.diary-delete-button:hover { background: #fff2ee; }
+
+.diary-delete-dialog { width: min(420px, calc(100% - 32px)); color: inherit; }
+.diary-delete-dialog::backdrop { background: #35281e66; }
+.diary-delete-dialog p { margin-top: 8px; }
+.diary-delete-dialog .diary-detail-actions { justify-content: flex-end; margin-top: 20px; }
+
+@media (max-width: 720px) {
+  .diary-detail-columns { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+}

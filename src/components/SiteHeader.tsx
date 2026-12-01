@@ -3,7 +3,7 @@
 const menu = [
   { id: 'home', label: '홈', href: '/' },
   { id: 'tasks', label: '할 일', href: '/tasks' },
-  { id: 'diary', label: '일기' },
+  { id: 'diary', label: '일기', href: '/diary' },
   { id: 'calendar', label: '캘린더' },
 ] as const
 
