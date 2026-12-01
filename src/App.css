@@ -38,6 +38,44 @@
 .dashboard { padding-block: 56px 64px; }
 .page-heading { margin-bottom: 28px; }
 .page-heading h1 { font-size: clamp(32px, 5vw, 44px); letter-spacing: -0.06em; }
+.page-heading.task-page-heading h1 { font-size: clamp(26px, 4vw, 34px); }
+.task-page-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.task-page-heading.task-page-heading-with-back { justify-content: flex-start; }
+.task-back-link {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--muted);
+  font-size: 20px;
+  flex: none;
+}
+.task-back-link:hover { color: #493515; }
+.task-checkbox {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: #80581d;
+  cursor: pointer;
+}
+.task-title-completed { color: var(--muted); text-decoration: line-through; }
+.task-action {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 12px;
+  color: #493515;
+  background: var(--butter);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
 .page-heading time {
   display: flex;
   align-items: center;

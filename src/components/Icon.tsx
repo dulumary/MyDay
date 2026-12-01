@@ -7,6 +7,8 @@ const paths = {
   tasks: <><rect x="4" y="4" width="16" height="16" rx="4" /><path d="m8 12 3 3 5-6" /></>,
   diary: <><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14" /></>,
   arrow: <path d="m9 6 6 6-6 6" />,
+  back: <path d="M19 12H5m7-7-7 7 7 7" />,
+  more: <path d="M5 12h.01M12 12h.01M19 12h.01" strokeWidth="3" />,
 } satisfies Record<string, ReactNode>
 
 export function Icon({ name }: { name: keyof typeof paths }) {

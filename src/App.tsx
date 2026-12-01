@@ -1,6 +1,9 @@
 ﻿import { Icon } from './components/Icon'
 import { SiteHeader } from './components/SiteHeader'
 import { TaskListPage } from './pages/TaskListPage'
+import { TaskRegistrationPage } from './pages/TaskRegistrationPage'
+import { TaskDetailPage } from './pages/TaskDetailPage'
+import { sampleTasks } from './tasks'
 import './App.css'
 
 const today = '2026-12-01'
@@ -28,8 +31,19 @@ function MoreButton({ section }: { section: string }) {
 }
 
 function App() {
+  if (/^\/tasks\/new\/?$/.test(window.location.pathname)) {
+    return <TaskRegistrationPage />
+  }
+
   if (/^\/tasks\/?$/.test(window.location.pathname)) {
     return <TaskListPage />
+  }
+
+  const taskRoute = /^\/tasks\/(\d+)(\/edit)?\/?$/.exec(window.location.pathname)
+  if (taskRoute) {
+    const task = sampleTasks.find(({ id }) => id === Number(taskRoute[1]))
+    if (task && taskRoute[2]) return <TaskRegistrationPage task={task} />
+    return <TaskDetailPage task={task} />
   }
 
   const completion = Math.round((tasks.completed / tasks.total) * 100)
