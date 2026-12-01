@@ -1,5 +1,6 @@
 ﻿import { Icon } from './components/Icon'
 import { SiteHeader } from './components/SiteHeader'
+import { TaskListPage } from './pages/TaskListPage'
 import './App.css'
 
 const today = '2026-12-01'
@@ -27,6 +28,10 @@ function MoreButton({ section }: { section: string }) {
 }
 
 function App() {
+  if (/^\/tasks\/?$/.test(window.location.pathname)) {
+    return <TaskListPage />
+  }
+
   const completion = Math.round((tasks.completed / tasks.total) * 100)
   const date = new Date(today)
 

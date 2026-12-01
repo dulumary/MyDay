@@ -25,6 +25,7 @@
 .menu, .diary-list { margin: 0; padding: 0; list-style: none; }
 .menu { gap: 8px; flex-wrap: wrap; }
 .menu-item {
+  text-decoration: none;
   padding: 9px 14px;
   border-radius: 10px;
   color: var(--muted);
