@@ -9,8 +9,8 @@ import './DiaryRegistrationPage.css'
 
 const sampleWeather = { icon: 'sun', label: '맑음' } as const
 
-export function DiaryRegistrationPage({ diary }: { diary?: Diary }) {
-  const [initialDate] = useState(() => diary?.date ?? todayDate())
+export function DiaryRegistrationPage({ diary, presetDate }: { diary?: Diary; presetDate?: string }) {
+  const [initialDate] = useState(() => diary?.date ?? presetDate ?? todayDate())
   const [title, setTitle] = useState(diary?.title ?? '')
   const [date, setDate] = useState(initialDate)
   const [content, setContent] = useState(diary?.content ?? '')

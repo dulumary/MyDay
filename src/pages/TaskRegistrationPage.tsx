@@ -4,7 +4,7 @@ import { TaskPageHeading } from '../components/TaskPageHeading'
 import type { Task } from '../tasks'
 import './TaskRegistrationPage.css'
 
-export function TaskRegistrationPage({ task }: { task?: Task }) {
+export function TaskRegistrationPage({ task, presetDate }: { task?: Task; presetDate?: string }) {
   const [title, setTitle] = useState(task?.title ?? '')
   const [showTitleError, setShowTitleError] = useState(false)
 
@@ -43,7 +43,7 @@ export function TaskRegistrationPage({ task }: { task?: Task }) {
 
           <div className="task-field">
             <label htmlFor="task-date">날짜</label>
-            <input id="task-date" name="date" type="date" defaultValue={task?.date} />
+            <input id="task-date" name="date" type="date" defaultValue={task ? task.date : presetDate} />
           </div>
 
           <div className="task-field">

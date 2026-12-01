@@ -71,7 +71,12 @@
   white-space: nowrap;
 }
 
-.diary-detail-navigation a[href]:is(:hover, :focus-visible) { color: #72501d; text-decoration: underline; text-underline-offset: 4px; }
+.diary-detail-navigation a[href]:is(:hover, :focus-visible) { color: #72501d; }
+.diary-detail-navigation a[href]:focus-visible,
+.diary-detail-navigation .diary-navigation-next[href]:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 .diary-detail-navigation a[aria-disabled='true'] { opacity: 0.5; }
 .diary-navigation-previous { justify-self: start; }
 .diary-navigation-previous svg { transform: rotate(180deg); }

@@ -4,7 +4,7 @@ const menu = [
   { id: 'home', label: '홈', href: '/' },
   { id: 'tasks', label: '할 일', href: '/tasks' },
   { id: 'diary', label: '일기', href: '/diary' },
-  { id: 'calendar', label: '캘린더' },
+  { id: 'calendar', label: '캘린더', href: '/calendar' },
 ] as const
 
 export function SiteHeader({ currentPage }: { currentPage: (typeof menu)[number]['id'] }) {
@@ -16,15 +16,9 @@ export function SiteHeader({ currentPage }: { currentPage: (typeof menu)[number]
           <ul className="menu">
             {menu.map((item) => (
               <li key={item.id}>
-                {'href' in item ? (
-                  <a className="menu-item" href={item.href} aria-current={currentPage === item.id ? 'page' : undefined}>
-                    {item.label}
-                  </a>
-                ) : (
-                  <span className="menu-item" aria-current={currentPage === item.id ? 'page' : undefined}>
-                    {item.label}
-                  </span>
-                )}
+                <a className="menu-item" href={item.href} aria-current={currentPage === item.id ? 'page' : undefined}>
+                  {item.label}
+                </a>
               </li>
             ))}
           </ul>

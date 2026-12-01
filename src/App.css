@@ -91,13 +91,23 @@
   border-radius: 999px;
   background: var(--butter);
 }
+.page-heading.dashboard-heading h1 { font-size: clamp(22px, 3vw, 28px); }
+.dashboard-heading time { gap: 12px; font-size: 18px; }
+.dashboard-heading time::before { height: 22px; }
+.dashboard-link { text-decoration: none; }
+.diary-list .dashboard-link { color: inherit; }
+.dashboard-link:hover { color: #80581d; }
 .dashboard-grid {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
   gap: 24px;
-  align-items: start;
+  align-items: stretch;
 }
 .summary-column { display: grid; gap: 24px; }
+.summary-column .card { padding-block: 20px; }
+.summary-column .card-heading { margin-bottom: 14px; }
+.summary-column .weather-reading { margin-top: 12px; }
+.summary-column .progress-label { margin-top: 12px; }
 .card {
   padding: 26px;
   background: var(--paper);

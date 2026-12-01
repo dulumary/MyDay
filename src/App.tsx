@@ -1,42 +1,39 @@
 ﻿import { Icon } from './components/Icon'
 import { SiteHeader } from './components/SiteHeader'
+import { CalendarPage } from './pages/CalendarPage'
 import { DiaryDetailPage } from './pages/DiaryDetailPage'
 import { DiaryListPage } from './pages/DiaryListPage'
 import { DiaryRegistrationPage } from './pages/DiaryRegistrationPage'
 import { TaskListPage } from './pages/TaskListPage'
 import { TaskRegistrationPage } from './pages/TaskRegistrationPage'
 import { TaskDetailPage } from './pages/TaskDetailPage'
-import { sampleTasks } from './tasks'
-import { sampleDiaries } from './diaries'
+import { sampleTasks, taskDateFormat, todayDate } from './tasks'
+import { sampleDiaries, sortDiaries } from './diaries'
 import './App.css'
 
-const today = '2026-12-01'
 const weather = { temperature: 8, label: '맑음' }
-const tasks = { total: 5, completed: 3 }
-const diaries = [
-  { date: '2026-11-30', title: '따뜻한 커피로 시작한 월요일', weather: '맑음', icon: 'sun' },
-  { date: '2026-11-29', title: '느긋하게 보낸 주말', weather: '흐림', icon: 'cloud' },
-] as const
-
-const dateFormat = new Intl.DateTimeFormat('ko-KR', {
-  year: 'numeric',
-  month: 'long',
-  day: 'numeric',
-  timeZone: 'UTC',
-})
 const weekdayFormat = new Intl.DateTimeFormat('ko-KR', { weekday: 'long', timeZone: 'UTC' })
 
-function MoreButton({ section }: { section: string }) {
+function MoreLink({ section, href }: { section: string; href: string }) {
   return (
-    <button className="more-button" type="button" aria-label={section + ' 더보기'} disabled>
+    <a className="more-button dashboard-link" href={href} aria-label={section + ' 더보기'}>
       더보기 <Icon name="arrow" />
-    </button>
+    </a>
   )
 }
 
 function App() {
+  if (/^\/calendar\/?$/.test(window.location.pathname)) {
+    return <CalendarPage />
+  }
+
+  const dateParam = new URLSearchParams(window.location.search).get('date')
+  const parsedDate = dateParam && /^\d{4}-\d{2}-\d{2}$/.test(dateParam) ? new Date(dateParam) : undefined
+  const initialDate = parsedDate && Number.isFinite(parsedDate.getTime()) &&
+    parsedDate.toISOString().slice(0, 10) === dateParam ? dateParam : undefined
+
   if (/^\/diary\/new\/?$/.test(window.location.pathname)) {
-    return <DiaryRegistrationPage />
+    return <DiaryRegistrationPage presetDate={initialDate} />
   }
 
   if (/^\/diary\/?$/.test(window.location.pathname)) {
@@ -52,7 +49,7 @@ function App() {
   }
 
   if (/^\/tasks\/new\/?$/.test(window.location.pathname)) {
-    return <TaskRegistrationPage />
+    return <TaskRegistrationPage presetDate={initialDate} />
   }
 
   if (/^\/tasks\/?$/.test(window.location.pathname)) {
@@ -66,17 +63,21 @@ function App() {
     return <TaskDetailPage task={task} />
   }
 
-  const completion = Math.round((tasks.completed / tasks.total) * 100)
+  const today = todayDate()
   const date = new Date(today)
+  const todayTasks = sampleTasks.filter((task) => task.date === today)
+  const completed = todayTasks.filter((task) => task.completedDate).length
+  const completion = todayTasks.length ? Math.round((completed / todayTasks.length) * 100) : 0
+  const diaries = sortDiaries(sampleDiaries).slice(0, 3)
 
   return (
     <>
       <SiteHeader currentPage="home" />
       <main className="shell dashboard">
-        <div className="page-heading">
+        <div className="page-heading dashboard-heading">
           <h1>오늘의 하루</h1>
           <time dateTime={today}>
-            {dateFormat.format(date)} {weekdayFormat.format(date)}
+            {taskDateFormat.format(date)} {weekdayFormat.format(date)}
           </time>
         </div>
         <div className="dashboard-grid">
@@ -94,11 +95,11 @@ function App() {
             <section className="card" aria-labelledby="tasks-title">
               <div className="card-heading">
                 <h2 id="tasks-title"><span className="section-icon"><Icon name="tasks" /></span>할 일 요약</h2>
-                <MoreButton section="할 일" />
+                <MoreLink section="할 일" href="/tasks" />
               </div>
               <dl className="task-counts">
-                <div><dt>오늘 할 일</dt><dd>{tasks.total}개</dd></div>
-                <div><dt>완료한 할 일</dt><dd>{tasks.completed}개</dd></div>
+                <div><dt>오늘 할 일</dt><dd>{todayTasks.length}개</dd></div>
+                <div><dt>완료한 할 일</dt><dd>{completed}개</dd></div>
               </dl>
               <div className="progress-label"><span id="progress-label">완료율</span><strong>{completion}%</strong></div>
               <progress aria-labelledby="progress-label" value={completion} max={100} />
@@ -107,16 +108,16 @@ function App() {
           <section className="card diary-card" aria-labelledby="diary-title">
             <div className="card-heading">
               <h2 id="diary-title"><span className="section-icon"><Icon name="diary" /></span>최근 일기</h2>
-              <MoreButton section="일기" />
+              <MoreLink section="일기" href="/diary" />
             </div>
             <ul className="diary-list">
               {diaries.map((diary) => (
-                <li key={diary.date}>
+                <li key={diary.id}>
                   <div className="diary-meta">
-                    <time dateTime={diary.date}>{dateFormat.format(new Date(diary.date))}</time>
-                    <span className="weather-tag"><Icon name={diary.icon} />{diary.weather}</span>
+                    <time dateTime={diary.date}>{taskDateFormat.format(new Date(diary.date))}</time>
+                    {diary.weather && <span className="weather-tag"><Icon name={diary.weather.icon} />{diary.weather.label}</span>}
                   </div>
-                  <h3>{diary.title}</h3>
+                  <h3><a className="dashboard-link" href={`/diary/${diary.id}`}>{diary.title}</a></h3>
                 </li>
               ))}
             </ul>
