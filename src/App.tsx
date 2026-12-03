@@ -6,9 +6,10 @@ import { DiaryListPage } from './pages/DiaryListPage'
 import { DiaryRegistrationPage } from './pages/DiaryRegistrationPage'
 import { TaskListPage } from './pages/TaskListPage'
 import { TaskRegistrationPage } from './pages/TaskRegistrationPage'
-import { TaskDetailPage } from './pages/TaskDetailPage'
+import { TaskDetailPage, TodoDetailRoute } from './pages/TaskDetailPage'
 import { sampleTasks, taskDateFormat, todayDate } from './tasks'
 import { sampleDiaries, sortDiaries } from './diaries'
+import { useDatedTodos } from './useDatedTodos'
 import './App.css'
 
 const weather = { temperature: 8, label: '맑음' }
@@ -56,6 +57,11 @@ function App() {
     return <TaskListPage />
   }
 
+  const todoRoute = /^\/tasks\/([\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12})(\/edit)?\/?$/i.exec(window.location.pathname)
+  if (todoRoute) {
+    return <TodoDetailRoute key={todoRoute[1]} id={todoRoute[1]} edit={Boolean(todoRoute[2])} />
+  }
+
   const taskRoute = /^\/tasks\/(\d+)(\/edit)?\/?$/.exec(window.location.pathname)
   if (taskRoute) {
     const task = sampleTasks.find(({ id }) => id === Number(taskRoute[1]))
@@ -63,11 +69,20 @@ function App() {
     return <TaskDetailPage task={task} />
   }
 
+  if (/^\/tasks\/[^/]+(?:\/edit)?\/?$/.test(window.location.pathname)) {
+    return <TaskDetailPage />
+  }
+
+  return <HomeDashboard />
+}
+
+function HomeDashboard() {
   const today = todayDate()
   const date = new Date(today)
-  const todayTasks = sampleTasks.filter((task) => task.date === today)
-  const completed = todayTasks.filter((task) => task.completedDate).length
-  const completion = todayTasks.length ? Math.round((completed / todayTasks.length) * 100) : 0
+  const result = useDatedTodos(today, today)
+  const todayTasks = Array.isArray(result) ? result : null
+  const completed = todayTasks?.filter((task) => task.is_completed).length ?? 0
+  const completion = todayTasks?.length ? Math.round((completed / todayTasks.length) * 100) : 0
   const diaries = sortDiaries(sampleDiaries).slice(0, 3)
 
   return (
@@ -98,11 +113,13 @@ function App() {
                 <MoreLink section="할 일" href="/tasks" />
               </div>
               <dl className="task-counts">
-                <div><dt>오늘 할 일</dt><dd>{todayTasks.length}개</dd></div>
-                <div><dt>완료한 할 일</dt><dd>{completed}개</dd></div>
+                <div><dt>오늘 할 일</dt><dd>{todayTasks ? `${todayTasks.length}개` : '—'}</dd></div>
+                <div><dt>완료한 할 일</dt><dd>{todayTasks ? `${completed}개` : '—'}</dd></div>
               </dl>
-              <div className="progress-label"><span id="progress-label">완료율</span><strong>{completion}%</strong></div>
-              <progress aria-labelledby="progress-label" value={completion} max={100} />
+              <div className="progress-label"><span id="progress-label">완료율</span><strong>{todayTasks ? `${completion}%` : '—'}</strong></div>
+              <progress aria-labelledby="progress-label" value={result === null ? undefined : completion} max={100} />
+              {result === null && <p className="muted" role="status">오늘 할 일을 불러오는 중입니다.</p>}
+              {result === 'error' && <p className="muted" role="alert">오늘 할 일을 불러오지 못했습니다.</p>}
             </section>
           </div>
           <section className="card diary-card" aria-labelledby="diary-title">

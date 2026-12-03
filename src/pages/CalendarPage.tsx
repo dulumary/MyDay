@@ -2,7 +2,9 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { Icon } from '../components/Icon'
 import { SiteHeader } from '../components/SiteHeader'
 import { sampleDiaries, type Diary } from '../diaries'
-import { sampleTasks, taskDateFormat, todayDate, type Task } from '../tasks'
+import { taskDateFormat, todayDate } from '../tasks'
+import { type TodoListItem } from '../todoQueries'
+import { useDatedTodos } from '../useDatedTodos'
 import './CalendarPage.css'
 
 const weekdays = ['일', '월', '화', '수', '목', '금', '토']
@@ -14,15 +16,11 @@ const filters = [
 const monthFormat = new Intl.DateTimeFormat('ko-KR', { year: 'numeric', month: 'long', timeZone: 'UTC' })
 const previewLimit = 2
 
-type CalendarRecord = { kind: 'tasks'; item: Task } | { kind: 'diary'; item: Diary }
-const records: CalendarRecord[] = [
-  ...sampleTasks.filter((task) => task.date).map((item) => ({ kind: 'tasks' as const, item })),
-  ...sampleDiaries.map((item) => ({ kind: 'diary' as const, item })),
-]
+type CalendarRecord = { kind: 'tasks'; item: TodoListItem } | { kind: 'diary'; item: Diary }
 
 function RecordLink({ record }: { record: CalendarRecord }) {
   const mood = record.kind === 'diary' ? record.item.mood : undefined
-  const completed = record.kind === 'tasks' && Boolean(record.item.completedDate)
+  const completed = record.kind === 'tasks' && record.item.is_completed
   const label = record.kind === 'diary' ? '일기' : completed ? '완료한 할 일' : '할 일'
 
   return (
@@ -46,7 +44,31 @@ export function CalendarPage() {
   const firstWeekday = month.getUTCDay()
   const daysInMonth = new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate()
   const cellCount = Math.ceil((firstWeekday + daysInMonth) / 7) * 7
-  const selectedRecords = selectedDate ? records.filter(({ item }) => item.date === selectedDate) : []
+  const monthStart = month.toISOString().slice(0, 10)
+  const monthEnd = `${monthStart.slice(0, 8)}${daysInMonth}`
+  const todos = useDatedTodos(monthStart, monthEnd)
+  const records = new Map<string, CalendarRecord[]>()
+
+  function addRecord(date: string, record: CalendarRecord) {
+    const dayRecords = records.get(date)
+    if (dayRecords) dayRecords.push(record)
+    else records.set(date, [record])
+  }
+
+  if (Array.isArray(todos)) {
+    for (const item of todos) {
+      if (item.due_date) addRecord(item.due_date, { kind: 'tasks', item })
+    }
+  }
+  for (const item of sampleDiaries) addRecord(item.date, { kind: 'diary', item })
+
+  const selectedRecords = selectedDate ? records.get(selectedDate) ?? [] : []
+  const loadingMessage = todos === null ? (
+    <p className="muted" role="status">할 일을 불러오는 중입니다.</p>
+  ) : todos === 'error' ? (
+    <p className="muted" role="alert">할 일을 불러오지 못했습니다.</p>
+  ) : null
+  const selectedDateInMonth = selectedDate && selectedDate >= monthStart && selectedDate <= monthEnd
 
   useLayoutEffect(() => {
     if (selectedDate) dialog.current?.showModal()
@@ -80,6 +102,7 @@ export function CalendarPage() {
               ))}
             </div>
           </div>
+          {filter !== 'diary' && loadingMessage}
           <div className="calendar-scroll" tabIndex={0} role="region" aria-labelledby="calendar-month">
             <div className="calendar-grid">
               {weekdays.map((day) => <div className="calendar-weekday" key={day}>{day}</div>)}
@@ -87,7 +110,7 @@ export function CalendarPage() {
                 const day = new Date(Date.UTC(year, monthIndex, index - firstWeekday + 1))
                 const date = day.toISOString().slice(0, 10)
                 const dateLabel = taskDateFormat.format(day)
-                const allDayRecords = records.filter(({ item }) => item.date === date)
+                const allDayRecords = records.get(date) ?? []
                 const hasRecords = allDayRecords.length > 0
                 const dayRecords = allDayRecords.filter(({ kind }) => filter === 'all' || kind === filter)
                 const remaining = dayRecords.length - previewLimit
@@ -128,7 +151,8 @@ export function CalendarPage() {
                 <li key={`${record.kind}-${record.item.id}`}><RecordLink record={record} /></li>
               ))}
             </ul>
-          ) : <p className="muted">이 날짜에 기록이 없습니다.</p>}
+          ) : (!selectedDateInMonth || !loadingMessage) && <p className="muted">이 날짜에 기록이 없습니다.</p>}
+          {selectedDateInMonth && loadingMessage}
           {selectedDate && (
             <div className="calendar-quick-actions">
               <a className="task-action" href={`/tasks/new?date=${selectedDate}`}>할 일 등록</a>
