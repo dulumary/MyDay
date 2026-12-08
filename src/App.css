@@ -143,10 +143,12 @@
   white-space: nowrap;
 }
 
-.weather-reading { display: flex; align-items: center; gap: 19px; margin-top: 18px; }
+.weather-reading { display: flex; align-items: center; gap: 19px; min-height: 70px; margin-top: 18px; }
 .weather-symbol { width: 70px; height: 70px; border-radius: 18px; font-size: 40px; }
 .temperature { font-size: 36px; font-weight: 750; line-height: 1.15; }
 .muted { color: var(--muted); }
+.weather-source { margin-top: 8px; font-size: 12px; }
+.weather-source a { text-decoration: underline; }
 
 .task-counts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .task-counts div, .diary-list li { background: #faf7ef; border-radius: 12px; }

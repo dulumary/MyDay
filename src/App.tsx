@@ -1,5 +1,6 @@
 ﻿import { Icon } from './components/Icon'
 import { SiteHeader } from './components/SiteHeader'
+import { WeatherCard } from './components/WeatherCard'
 import { CalendarPage } from './pages/CalendarPage'
 import { DiaryDetailPage } from './pages/DiaryDetailPage'
 import { DiaryListPage } from './pages/DiaryListPage'
@@ -12,7 +13,6 @@ import { sampleDiaries, sortDiaries } from './diaries'
 import { useDatedTodos } from './useDatedTodos'
 import './App.css'
 
-const weather = { temperature: 8, label: '맑음' }
 const weekdayFormat = new Intl.DateTimeFormat('ko-KR', { weekday: 'long', timeZone: 'UTC' })
 
 function MoreLink({ section, href }: { section: string; href: string }) {
@@ -97,16 +97,7 @@ function HomeDashboard() {
         </div>
         <div className="dashboard-grid">
           <div className="summary-column">
-            <section className="card weather-card" aria-labelledby="weather-title">
-              <h2 id="weather-title">오늘의 날씨</h2>
-              <div className="weather-reading">
-                <span className="weather-symbol"><Icon name="sun" /></span>
-                <div>
-                  <p className="temperature">{weather.temperature}°C</p>
-                  <p className="muted">{weather.label}</p>
-                </div>
-              </div>
-            </section>
+            <WeatherCard />
             <section className="card" aria-labelledby="tasks-title">
               <div className="card-heading">
                 <h2 id="tasks-title"><span className="section-icon"><Icon name="tasks" /></span>할 일 요약</h2>
