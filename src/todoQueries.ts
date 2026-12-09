@@ -14,25 +14,7 @@ type TodoDetail = TodoListItem & {
 
 const listColumns = 'id,title,due_date,is_completed'
 
-export function watchTodoReads(load: (signal: AbortSignal) => void) {
-  let controller = new AbortController()
-  load(controller.signal)
-
-  function refreshOnRestore(event: PageTransitionEvent) {
-    if (!event.persisted) return
-    controller.abort()
-    controller = new AbortController()
-    load(controller.signal)
-  }
-
-  window.addEventListener('pageshow', refreshOnRestore)
-  return () => {
-    controller.abort()
-    window.removeEventListener('pageshow', refreshOnRestore)
-  }
-}
-
-export async function fetchTodos(signal: AbortSignal, dates?: { start: string; end: string }) {
+export async function fetchTodos(userId: string, signal: AbortSignal, dates?: { start: string; end: string }) {
   if (!supabase) throw new Error('Supabase configuration is missing')
 
   const todos: TodoListItem[] = []
@@ -40,6 +22,7 @@ export async function fetchTodos(signal: AbortSignal, dates?: { start: string; e
   let total = Infinity
   while (todos.length < total) {
     const query = supabase.from('todos').select(listColumns, { count: todos.length === 0 ? 'exact' : undefined })
+      .eq('user_id', userId)
     if (dates) query.gte('due_date', dates.start).lte('due_date', dates.end)
 
     const { data, error, count } = await query
@@ -54,11 +37,11 @@ export async function fetchTodos(signal: AbortSignal, dates?: { start: string; e
   return todos
 }
 
-export async function fetchTodo(id: string, signal: AbortSignal) {
+export async function fetchTodo(userId: string, id: string, signal: AbortSignal) {
   if (!supabase) throw new Error('Supabase configuration is missing')
 
   const { data, error } = await supabase.from('todos').select(`${listColumns},description,completed_at`)
-    .eq('id', id).abortSignal(signal).maybeSingle()
+    .eq('user_id', userId).eq('id', id).abortSignal(signal).maybeSingle()
     .overrideTypes<TodoDetail, { merge: false }>()
   if (error) throw error
   return data

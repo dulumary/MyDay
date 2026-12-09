@@ -27,7 +27,17 @@
 }
 
 .diary-weather-row { flex-wrap: wrap; }
-.diary-weather-row p, .diary-submit-row p { font-size: 14px; }
+.diary-weather-status, .diary-submit-row p { font-size: 14px; }
+.diary-weather-status:empty { display: none; }
+.diary-weather-row select {
+  max-width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--paper);
+  color: inherit;
+  font: inherit;
+}
 .diary-submit-row { justify-content: flex-end; flex-wrap: wrap; }
 
 .diary-form-button { padding: 8px 12px; }

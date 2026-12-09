@@ -1,7 +1,8 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Icon } from '../components/Icon'
 import { SiteHeader } from '../components/SiteHeader'
-import { sampleDiaries, type Diary } from '../diaries'
+import type { Diary } from '../diaries'
+import { useDiaries } from '../useDiaries'
 import { taskDateFormat, todayDate } from '../tasks'
 import { type TodoListItem } from '../todoQueries'
 import { useDatedTodos } from '../useDatedTodos'
@@ -47,6 +48,7 @@ export function CalendarPage() {
   const monthStart = month.toISOString().slice(0, 10)
   const monthEnd = `${monthStart.slice(0, 8)}${daysInMonth}`
   const todos = useDatedTodos(monthStart, monthEnd)
+  const diaries = useDiaries(monthStart, monthEnd)
   const records = new Map<string, CalendarRecord[]>()
 
   function addRecord(date: string, record: CalendarRecord) {
@@ -60,13 +62,20 @@ export function CalendarPage() {
       if (item.due_date) addRecord(item.due_date, { kind: 'tasks', item })
     }
   }
-  for (const item of sampleDiaries) addRecord(item.date, { kind: 'diary', item })
+  if (Array.isArray(diaries)) {
+    for (const item of diaries) addRecord(item.date, { kind: 'diary', item })
+  }
 
   const selectedRecords = selectedDate ? records.get(selectedDate) ?? [] : []
   const loadingMessage = todos === null ? (
     <p className="muted" role="status">할 일을 불러오는 중입니다.</p>
   ) : todos === 'error' ? (
     <p className="muted" role="alert">할 일을 불러오지 못했습니다.</p>
+  ) : null
+  const diaryMessage = diaries === null ? (
+    <p className="muted" role="status">일기를 불러오는 중입니다.</p>
+  ) : diaries === 'error' ? (
+    <p className="muted" role="alert">일기를 불러오지 못했습니다.</p>
   ) : null
   const selectedDateInMonth = selectedDate && selectedDate >= monthStart && selectedDate <= monthEnd
 
@@ -103,6 +112,7 @@ export function CalendarPage() {
             </div>
           </div>
           {filter !== 'diary' && loadingMessage}
+          {filter !== 'tasks' && diaryMessage}
           <div className="calendar-scroll" tabIndex={0} role="region" aria-labelledby="calendar-month">
             <div className="calendar-grid">
               {weekdays.map((day) => <div className="calendar-weekday" key={day}>{day}</div>)}
@@ -151,8 +161,9 @@ export function CalendarPage() {
                 <li key={`${record.kind}-${record.item.id}`}><RecordLink record={record} /></li>
               ))}
             </ul>
-          ) : (!selectedDateInMonth || !loadingMessage) && <p className="muted">이 날짜에 기록이 없습니다.</p>}
+          ) : (!selectedDateInMonth || (!loadingMessage && !diaryMessage)) && <p className="muted">이 날짜에 기록이 없습니다.</p>}
           {selectedDateInMonth && loadingMessage}
+          {selectedDateInMonth && diaryMessage}
           {selectedDate && (
             <div className="calendar-quick-actions">
               <a className="task-action" href={`/tasks/new?date=${selectedDate}`}>할 일 등록</a>

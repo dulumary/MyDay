@@ -1,15 +1,18 @@
 ﻿import { Icon } from './components/Icon'
+import { useEffect, useState } from 'react'
+import { AuthUserContext, useAuthSession } from './authSession'
 import { SiteHeader } from './components/SiteHeader'
 import { WeatherCard } from './components/WeatherCard'
+import { AccountPage } from './pages/AccountPage'
 import { CalendarPage } from './pages/CalendarPage'
-import { DiaryDetailPage } from './pages/DiaryDetailPage'
+import { DiaryDetailRoute } from './pages/DiaryDetailPage'
 import { DiaryListPage } from './pages/DiaryListPage'
 import { DiaryRegistrationPage } from './pages/DiaryRegistrationPage'
 import { TaskListPage } from './pages/TaskListPage'
 import { TaskRegistrationPage } from './pages/TaskRegistrationPage'
 import { TaskDetailPage, TodoDetailRoute } from './pages/TaskDetailPage'
-import { sampleTasks, taskDateFormat, todayDate } from './tasks'
-import { sampleDiaries, sortDiaries } from './diaries'
+import { taskDateFormat, todayDate } from './tasks'
+import { useDiaries } from './useDiaries'
 import { useDatedTodos } from './useDatedTodos'
 import './App.css'
 
@@ -24,6 +27,36 @@ function MoreLink({ section, href }: { section: string; href: string }) {
 }
 
 function App() {
+  const session = useAuthSession()
+  const [finishingSignup, setFinishingSignup] = useState(false)
+  const pathname = window.location.pathname
+  const isLogin = /^\/login\/?$/.test(pathname)
+  const isSignup = /^\/signup\/?$/.test(pathname)
+  const isAccountPage = isLogin || isSignup
+  let redirectTo: string | undefined
+
+  if (session === null && !isAccountPage) redirectTo = '/login'
+  // Sign-up can create a session before the form finishes signing out.
+  if (session && isAccountPage && !finishingSignup) redirectTo = '/'
+
+  useEffect(() => {
+    if (redirectTo) window.location.replace(redirectTo)
+  }, [redirectTo])
+
+  if (session === undefined || redirectTo) return null
+  if (isLogin) return <AccountPage mode="login" />
+  if (isSignup) return <AccountPage mode="signup" onFinishingSignupChange={setFinishingSignup} />
+
+  if (!session) return null
+
+  return (
+    <AuthUserContext.Provider key={session.user.id} value={session.user}>
+      <AppRoutes />
+    </AuthUserContext.Provider>
+  )
+}
+
+function AppRoutes() {
   if (/^\/calendar\/?$/.test(window.location.pathname)) {
     return <CalendarPage />
   }
@@ -41,12 +74,9 @@ function App() {
     return <DiaryListPage />
   }
 
-  const diaryRoute = /^\/diary\/(\d+)(\/edit)?\/?$/.exec(window.location.pathname)
+  const diaryRoute = /^\/diary\/([^/]+)(\/edit)?\/?$/.exec(window.location.pathname)
   if (diaryRoute) {
-    const id = Number(diaryRoute[1])
-    const diary = diaryRoute[2] && sampleDiaries.find((entry) => entry.id === id)
-    if (diary) return <DiaryRegistrationPage diary={diary} />
-    return <DiaryDetailPage id={id} />
+    return <DiaryDetailRoute id={diaryRoute[1]} edit={Boolean(diaryRoute[2])} />
   }
 
   if (/^\/tasks\/new\/?$/.test(window.location.pathname)) {
@@ -60,13 +90,6 @@ function App() {
   const todoRoute = /^\/tasks\/([\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12})(\/edit)?\/?$/i.exec(window.location.pathname)
   if (todoRoute) {
     return <TodoDetailRoute key={todoRoute[1]} id={todoRoute[1]} edit={Boolean(todoRoute[2])} />
-  }
-
-  const taskRoute = /^\/tasks\/(\d+)(\/edit)?\/?$/.exec(window.location.pathname)
-  if (taskRoute) {
-    const task = sampleTasks.find(({ id }) => id === Number(taskRoute[1]))
-    if (task && taskRoute[2]) return <TaskRegistrationPage task={task} />
-    return <TaskDetailPage task={task} />
   }
 
   if (/^\/tasks\/[^/]+(?:\/edit)?\/?$/.test(window.location.pathname)) {
@@ -83,7 +106,7 @@ function HomeDashboard() {
   const todayTasks = Array.isArray(result) ? result : null
   const completed = todayTasks?.filter((task) => task.is_completed).length ?? 0
   const completion = todayTasks?.length ? Math.round((completed / todayTasks.length) * 100) : 0
-  const diaries = sortDiaries(sampleDiaries).slice(0, 3)
+  const diaries = useDiaries(undefined, undefined, 3)
 
   return (
     <>
@@ -118,8 +141,11 @@ function HomeDashboard() {
               <h2 id="diary-title"><span className="section-icon"><Icon name="diary" /></span>최근 일기</h2>
               <MoreLink section="일기" href="/diary" />
             </div>
+            {diaries === null && <p className="muted" role="status">일기를 불러오는 중입니다.</p>}
+            {diaries === 'error' && <p className="muted" role="alert">일기를 불러오지 못했습니다.</p>}
+            {Array.isArray(diaries) && diaries.length === 0 && <p className="muted">등록된 일기가 없습니다.</p>}
             <ul className="diary-list">
-              {diaries.map((diary) => (
+              {Array.isArray(diaries) && diaries.map((diary) => (
                 <li key={diary.id}>
                   <div className="diary-meta">
                     <time dateTime={diary.date}>{taskDateFormat.format(new Date(diary.date))}</time>

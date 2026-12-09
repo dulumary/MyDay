@@ -1,9 +1,11 @@
+import { watchRecordReads } from '../watchRecordReads'
 import { useEffect, useRef, useState } from 'react'
 import { Icon } from '../components/Icon'
 import { SiteHeader } from '../components/SiteHeader'
 import { TaskPageHeading } from '../components/TaskPageHeading'
-import { taskDateFormat, todayDate, type Task } from '../tasks'
-import { fetchTodo, watchTodoReads } from '../todoQueries'
+import { taskDateFormat, type Task } from '../tasks'
+import { useAuthUserId } from '../authSession'
+import { fetchTodo } from '../todoQueries'
 import { deleteTodo, setTodoCompleted } from '../todoMutations'
 import { TaskRegistrationPage } from './TaskRegistrationPage'
 import './TaskDetailPage.css'
@@ -13,14 +15,15 @@ function TaskDate({ date }: { date: string }) {
 }
 
 export function TodoDetailRoute({ id, edit }: { id: string; edit: boolean }) {
+  const userId = useAuthUserId()
   const [result, setResult] = useState<Awaited<ReturnType<typeof fetchTodo>> | 'error' | undefined>(undefined)
 
-  useEffect(() => watchTodoReads((signal) => {
-    fetchTodo(id, signal).then(
+  useEffect(() => watchRecordReads((signal) => {
+    fetchTodo(userId, id, signal).then(
       (todo) => { if (!signal.aborted) setResult(todo) },
       () => { if (!signal.aborted) setResult('error') },
     )
-  }), [id])
+  }), [userId, id])
 
   if (result === undefined) return <TaskDetailPage state="loading" />
   if (result === 'error') return <TaskDetailPage state="error" />
@@ -36,7 +39,7 @@ export function TodoDetailRoute({ id, edit }: { id: string; edit: boolean }) {
 
   if (edit) return <TaskRegistrationPage task={task} />
   return <TaskDetailPage task={task} isCompleted={result.is_completed} onCompletionChange={async (completed) => {
-    const changes = await setTodoCompleted(id, completed)
+    const changes = await setTodoCompleted(userId, id, completed)
     setResult((current) => current && current !== 'error' ? { ...current, ...changes } : current)
   }} />
 }
@@ -47,9 +50,9 @@ export function TaskDetailPage({ task, isCompleted, state, onCompletionChange }:
   state?: 'loading' | 'error'
   onCompletionChange?: (completed: boolean) => Promise<void>
 }) {
-  const [sampleCompletedDate, setSampleCompletedDate] = useState(task?.completedDate)
-  const completedDate = isCompleted === undefined ? sampleCompletedDate : task?.completedDate
-  const completed = isCompleted ?? Boolean(completedDate)
+  const userId = useAuthUserId()
+  const completedDate = task?.completedDate
+  const completed = isCompleted ?? false
   const [showActions, setShowActions] = useState(false)
   const [busy, setBusy] = useState(false)
   const [actionError, setActionError] = useState<string>()
@@ -74,10 +77,7 @@ export function TaskDetailPage({ task, isCompleted, state, onCompletionChange }:
   }
 
   function changeCompletion(checked: boolean) {
-    if (!onCompletionChange) {
-      setSampleCompletedDate(checked ? todayDate() : undefined)
-      return
-    }
+    if (!onCompletionChange) return
     void runMutation(() => onCompletionChange(checked), '완료 상태를 변경하지 못했습니다. 다시 시도해 주세요.')
   }
 
@@ -88,9 +88,9 @@ export function TaskDetailPage({ task, isCompleted, state, onCompletionChange }:
     if (!window.confirm('이 할 일을 삭제하시겠습니까?')) return
 
     const id = task?.id
-    if (typeof id !== 'string') return
+    if (!id) return
     void runMutation(async () => {
-      await deleteTodo(id)
+      await deleteTodo(userId, id)
       window.location.replace('/tasks')
     }, '할 일을 삭제하지 못했습니다. 다시 시도해 주세요.')
   }

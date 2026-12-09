@@ -1,4 +1,4 @@
-const weatherTypes = [
+export const weatherTypes = [
   { codes: [0], label: '맑음', icon: 'sun' },
   { codes: [1, 2], label: '구름조금', icon: 'partlyCloudy' },
   { codes: [3, 45, 48], label: '흐림', icon: 'cloud' },
@@ -13,6 +13,8 @@ type CurrentWeather = {
 }
 
 const seoul = { latitude: 37.5665, longitude: 126.9780 }
+const forecastUrl = 'https://api.open-meteo.com/v1/forecast'
+const archiveUrl = 'https://archive-api.open-meteo.com/v1/archive'
 const cacheDuration = 30 * 60 * 1000
 const pendingRequests = new Map<string, Promise<CurrentWeather>>()
 
@@ -20,17 +22,55 @@ export function getWeatherType(code: number) {
   return weatherTypes.find(({ codes }) => (codes as readonly number[]).includes(code))
 }
 
-export function getWeatherLocation(): Promise<{ coordinates: Coordinates; isSeoulFallback: boolean }> {
+export function getWeatherCoordinates(): Promise<Coordinates> {
   return new Promise<Coordinates>((resolve, reject) => {
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => resolve({ latitude: coords.latitude, longitude: coords.longitude }),
       reject,
       { timeout: 10_000 },
     )
-  }).then(
+  })
+}
+
+export function getWeatherLocation(): Promise<{ coordinates: Coordinates; isSeoulFallback: boolean }> {
+  return getWeatherCoordinates().then(
     (coordinates) => ({ coordinates, isSeoulFallback: false }),
     () => ({ coordinates: seoul, isSeoulFallback: true }),
   )
+}
+
+async function fetchWeather(url: string, { latitude, longitude }: Coordinates, options: Record<string, string>) {
+  const params = new URLSearchParams({
+    latitude: String(latitude),
+    longitude: String(longitude),
+    ...options,
+  })
+  const response = await fetch(`${url}?${params}`, { signal: AbortSignal.timeout(10_000) })
+  if (!response.ok) throw new Error(`Weather request failed: ${response.status}`)
+  return response.json()
+}
+
+export async function getDiaryWeather(coordinates: Coordinates, date: string, today: string) {
+  if (date < '1940-01-01') return undefined
+  // The diary date input and today's date both use the browser's local calendar.
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone
+  let code: unknown
+  if (date === today) {
+    const { current } = await fetchWeather(forecastUrl, coordinates, { current: 'weather_code', timezone })
+    if (current?.time?.slice(0, 10) === date) code = current.weather_code
+  } else {
+    const daysAgo = (Date.parse(today) - Date.parse(date)) / 86_400_000
+    // Forecast covers recent days even when historical reanalysis is delayed.
+    const { daily } = await fetchWeather(daysAgo <= 7 ? forecastUrl : archiveUrl, coordinates, {
+      start_date: date,
+      end_date: date,
+      daily: 'weather_code',
+      timezone,
+    })
+    const index = daily?.time?.indexOf(date) ?? -1
+    if (index >= 0) code = daily.weather_code?.[index]
+  }
+  return typeof code === 'number' ? getWeatherType(code) : undefined
 }
 
 function parseWeather(data: unknown): CurrentWeather {
@@ -60,21 +100,12 @@ export async function getCurrentWeather({ latitude, longitude }: Coordinates): P
   const pending = pendingRequests.get(cacheKey)
   if (pending) return pending
 
-  const params = new URLSearchParams({
-    latitude: String(latitude),
-    longitude: String(longitude),
-    current: 'temperature_2m,weather_code',
-    temperature_unit: 'celsius',
-    timezone: 'auto',
-  })
-
   const request = (async () => {
-    const response = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`, {
-      signal: AbortSignal.timeout(10_000),
+    const data = await fetchWeather(forecastUrl, { latitude, longitude }, {
+      current: 'temperature_2m,weather_code',
+      temperature_unit: 'celsius',
+      timezone: 'auto',
     })
-    if (!response.ok) throw new Error(`Weather request failed: ${response.status}`)
-
-    const data = await response.json()
     const weather = parseWeather(data?.current)
     try {
       localStorage.setItem(cacheKey, JSON.stringify({ savedAt: Date.now(), current: data.current }))

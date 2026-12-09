@@ -4,9 +4,11 @@ import { TaskPageHeading } from '../components/TaskPageHeading'
 import { supabase } from '../supabase'
 import type { Task } from '../tasks'
 import { updateTodo } from '../todoMutations'
+import { useAuthUserId } from '../authSession'
 import './TaskRegistrationPage.css'
 
 export function TaskRegistrationPage({ task, presetDate }: { task?: Task; presetDate?: string }) {
+  const userId = useAuthUserId()
   const [title, setTitle] = useState(task?.title ?? '')
   const [showTitleError, setShowTitleError] = useState(false)
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'success' | 'error'>('idle')
@@ -19,7 +21,7 @@ export function TaskRegistrationPage({ task, presetDate }: { task?: Task; preset
     const trimmedTitle = title.trim()
     setShowTitleError(!trimmedTitle)
     setSaveStatus('idle')
-    if (!trimmedTitle || typeof task?.id === 'number') return
+    if (!trimmedTitle) return
 
     if (!supabase) {
       setSaveStatus('error')
@@ -39,13 +41,14 @@ export function TaskRegistrationPage({ task, presetDate }: { task?: Task; preset
         description: details.trim() ? details : null,
       }
       if (task) {
-        await updateTodo(String(task.id), values)
+        await updateTodo(userId, task.id, values)
         window.location.replace(`/tasks/${task.id}`)
         return
       }
 
       const { error } = await supabase.from('todos').insert({
         ...values,
+        user_id: userId,
         is_completed: false,
         completed_at: null,
       })

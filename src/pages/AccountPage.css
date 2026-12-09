@@ -1,0 +1,28 @@
+.account-page {
+  max-width: 440px;
+}
+
+.account-actions {
+  display: grid;
+  gap: 12px;
+}
+
+.account-actions .task-action {
+  justify-self: stretch;
+  min-height: 44px;
+}
+
+.account-actions .task-action:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.account-error {
+  color: #9a372a;
+}
+
+.account-switch-link {
+  justify-self: center;
+  color: var(--muted);
+  font-size: 14px;
+}

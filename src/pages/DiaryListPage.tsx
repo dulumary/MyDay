@@ -1,10 +1,11 @@
 import { Icon } from '../components/Icon'
 import { SiteHeader } from '../components/SiteHeader'
-import { diaryDateFormat, sampleDiaries, sortDiaries, type Diary } from '../diaries'
+import { diaryDateFormat } from '../diaries'
+import { useDiaries } from '../useDiaries'
 import './DiaryListPage.css'
 
-export function DiaryListPage({ diaries = sampleDiaries }: { diaries?: readonly Diary[] }) {
-  const sortedDiaries = sortDiaries(diaries)
+export function DiaryListPage() {
+  const diaries = useDiaries()
 
   return (
     <>
@@ -15,8 +16,12 @@ export function DiaryListPage({ diaries = sampleDiaries }: { diaries?: readonly 
           <a className="task-action" href="/diary/new">일기 작성</a>
         </div>
 
-        <p className="diary-count muted">전체 일기 {sortedDiaries.length}개</p>
-        {sortedDiaries.length === 0 ? (
+        {Array.isArray(diaries) && <p className="diary-count muted">전체 일기 {diaries.length}개</p>}
+        {diaries === null ? (
+          <p className="muted" role="status">일기를 불러오는 중입니다.</p>
+        ) : diaries === 'error' ? (
+          <p className="muted" role="alert">일기를 불러오지 못했습니다.</p>
+        ) : diaries.length === 0 ? (
           <section className="card diary-empty" aria-labelledby="diary-empty-title">
             <span className="section-icon"><Icon name="diary" /></span>
             <h2 id="diary-empty-title">등록된 일기가 없습니다</h2>
@@ -24,7 +29,7 @@ export function DiaryListPage({ diaries = sampleDiaries }: { diaries?: readonly 
           </section>
         ) : (
           <ul className="diary-entries" aria-labelledby="diary-list-title">
-            {sortedDiaries.map(({ id, date, title, content, weather, mood }) => (
+            {diaries.map(({ id, date, title, content, weather, mood }) => (
               <li key={id}>
                 <a className="card diary-entry" href={`/diary/${id}`} aria-labelledby={`diary-title-${id}`}>
                   <div className="diary-meta">

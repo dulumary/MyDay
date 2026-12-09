@@ -1,9 +1,11 @@
+import { watchRecordReads } from '../watchRecordReads'
 import { useEffect, useRef, useState } from 'react'
 import { Icon } from '../components/Icon'
 import { SiteHeader } from '../components/SiteHeader'
 import { taskDateFormat } from '../tasks'
-import { fetchTodos, watchTodoReads, type TodoListItem } from '../todoQueries'
+import { fetchTodos, type TodoListItem } from '../todoQueries'
 import { setTodoCompleted } from '../todoMutations'
+import { useAuthUserId } from '../authSession'
 import './TaskListPage.css'
 
 const filters = [
@@ -13,17 +15,18 @@ const filters = [
 ] as const
 
 export function TaskListPage() {
+  const userId = useAuthUserId()
   const [result, setResult] = useState<TodoListItem[] | 'error' | null>(null)
   const [filter, setFilter] = useState<(typeof filters)[number]['id']>('all')
   const updating = useRef(new Set<string>())
   const [pendingIds, setPendingIds] = useState(new Set<string>())
   const [completionError, setCompletionError] = useState(false)
-  useEffect(() => watchTodoReads((signal) => {
-    fetchTodos(signal).then(
+  useEffect(() => watchRecordReads((signal) => {
+    fetchTodos(userId, signal).then(
       (tasks) => { if (!signal.aborted) setResult(tasks) },
       () => { if (!signal.aborted) setResult('error') },
     )
-  }), [])
+  }), [userId])
 
   async function changeCompletion(id: string, completed: boolean) {
     if (updating.current.has(id)) return
@@ -32,7 +35,7 @@ export function TaskListPage() {
     setPendingIds(new Set(updating.current))
     setCompletionError(false)
     try {
-      const { is_completed } = await setTodoCompleted(id, completed)
+      const { is_completed } = await setTodoCompleted(userId, id, completed)
       setResult((current) => Array.isArray(current)
         ? current.map((task) => task.id === id ? { ...task, is_completed } : task)
         : current)
