@@ -52,6 +52,8 @@
 }
 .calendar-date { min-width: 30px; min-height: 30px; border-radius: 50%; font-size: 14px; font-weight: 700; }
 .calendar-date:hover, .calendar-date[aria-current='date'] { background: var(--butter); color: #493515; }
+.calendar-day[data-holiday='true'] .calendar-date, .calendar-holiday { color: #b42318; }
+.calendar-holiday { padding-inline: 4px; font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
 .calendar-more { min-height: 24px; padding: 2px 4px; color: var(--muted); font-size: 12px; }
 .calendar-more:hover { background: #faf7ef; border-radius: 6px; }
 .calendar-record {
@@ -79,6 +81,7 @@
   .calendar-filters, .calendar-day .calendar-record, .calendar-day .calendar-more { display: none; }
   .calendar-weekday { padding-inline: 0; }
   .calendar-day { min-height: 44px; padding: 0; }
+  .calendar-holiday { padding: 0 2px 4px; text-align: center; font-size: 11px; }
   .calendar-date {
     position: relative;
     flex: 1;

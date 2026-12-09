@@ -6,6 +6,7 @@ import { useDiaries } from '../useDiaries'
 import { taskDateFormat, todayDate } from '../tasks'
 import { type TodoListItem } from '../todoQueries'
 import { useDatedTodos } from '../useDatedTodos'
+import { useKoreanHolidays } from '../useKoreanHolidays'
 import './CalendarPage.css'
 
 const weekdays = ['일', '월', '화', '수', '목', '금', '토']
@@ -49,6 +50,7 @@ export function CalendarPage() {
   const monthEnd = `${monthStart.slice(0, 8)}${daysInMonth}`
   const todos = useDatedTodos(monthStart, monthEnd)
   const diaries = useDiaries(monthStart, monthEnd)
+  const holidays = useKoreanHolidays(year)
   const records = new Map<string, CalendarRecord[]>()
 
   function addRecord(date: string, record: CalendarRecord) {
@@ -120,6 +122,7 @@ export function CalendarPage() {
                 const day = new Date(Date.UTC(year, monthIndex, index - firstWeekday + 1))
                 const date = day.toISOString().slice(0, 10)
                 const dateLabel = taskDateFormat.format(day)
+                const holidayNames = day.getUTCMonth() === monthIndex ? holidays.get(date) : undefined
                 const allDayRecords = records.get(date) ?? []
                 const hasRecords = allDayRecords.length > 0
                 const dayRecords = allDayRecords.filter(({ kind }) => filter === 'all' || kind === filter)
@@ -127,12 +130,18 @@ export function CalendarPage() {
 
                 return (
                   <div className="calendar-day" key={date} data-outside={day.getUTCMonth() !== monthIndex}
-                    data-today={date === today}>
+                    data-today={date === today} data-holiday={Boolean(holidayNames)}>
                     <button className="calendar-date" type="button" data-has-records={hasRecords}
+                      aria-describedby={holidayNames ? `calendar-holiday-${date}` : undefined}
                       aria-label={hasRecords ? `${dateLabel}, 기록 있음` : dateLabel} aria-haspopup="dialog"
                       aria-current={date === today ? 'date' : undefined} onClick={() => setSelectedDate(date)}>
                       {day.getUTCDate()}
                     </button>
+                    {holidayNames && (
+                      <span className="calendar-holiday" id={`calendar-holiday-${date}`}>
+                        {holidayNames.join(', ')}
+                      </span>
+                    )}
                     {dayRecords.slice(0, previewLimit).map((record) => (
                       <RecordLink key={`${record.kind}-${record.item.id}`} record={record} />
                     ))}
