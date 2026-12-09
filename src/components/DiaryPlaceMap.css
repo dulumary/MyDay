@@ -1,0 +1,7 @@
+.diary-place-map {
+  width: 100%;
+  height: 220px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}

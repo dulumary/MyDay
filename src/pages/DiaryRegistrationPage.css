@@ -29,6 +29,31 @@
 .diary-weather-row { flex-wrap: wrap; }
 .diary-weather-status, .diary-submit-row p { font-size: 14px; }
 .diary-weather-status:empty { display: none; }
+.diary-place-field .diary-place-row input { min-width: 0; }
+.diary-place-field .diary-place-row button { flex-shrink: 0; }
+.diary-place-status { font-size: 14px; }
+.diary-place-status:empty { display: none; }
+.diary-place-results {
+  display: grid;
+  gap: 6px;
+  max-height: 240px;
+  overflow-y: auto;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.diary-place-results button {
+  width: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  white-space: normal;
+}
+.diary-place-selected {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
 .diary-weather-row select {
   max-width: 100%;
   padding: 9px 12px;

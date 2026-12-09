@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { DiaryDetailPlace } from '../components/DiaryDetailPlace'
 import { Icon } from '../components/Icon'
 import { SiteHeader } from '../components/SiteHeader'
 import { TaskPageHeading } from '../components/TaskPageHeading'
@@ -94,7 +95,7 @@ function DiaryDetailPage({ diary, previous, next }: { diary: Diary; previous?: D
               </div>
             </div>
           </div>
-          <div className={diary.place ? 'diary-detail-columns' : undefined}>
+          <div className="diary-detail-columns">
             <div className="diary-detail-main">
               <div className="diary-meta">
                 <time dateTime={diary.date}>{diaryDateFormat.format(new Date(diary.date))}</time>
@@ -108,13 +109,7 @@ function DiaryDetailPage({ diary, previous, next }: { diary: Diary; previous?: D
               </div>
             </div>
 
-            {diary.place && (
-              <section className="diary-detail-place" aria-labelledby="diary-place-title">
-                <h3 id="diary-place-title">장소</h3>
-                <p>{diary.place}</p>
-                <div className="diary-map-placeholder muted">지도 표시 영역</div>
-              </section>
-            )}
+            <DiaryDetailPlace key={userId} userId={userId} diaryId={diary.id} legacyPlace={diary.place} />
           </div>
 
         </article>

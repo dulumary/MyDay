@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { DiaryPlaceField, type DiaryPlaceSelection } from '../components/DiaryPlaceField'
 import { SiteHeader } from '../components/SiteHeader'
 import { TaskPageHeading } from '../components/TaskPageHeading'
 import { diaryMoods, type Diary } from '../diaries'
@@ -21,6 +22,7 @@ export function DiaryRegistrationPage({ diary, presetDate }: { diary?: Diary; pr
   const weatherRequest = useRef<{ stale: boolean } | null>(null)
   const [mood, setMood] = useState(diary?.mood?.label ?? '')
   const [place, setPlace] = useState(diary?.place ?? '')
+  const [selectedPlace, setSelectedPlace] = useState<DiaryPlaceSelection | null>(null)
   const [attemptedSubmit, setAttemptedSubmit] = useState(false)
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'error'>('idle')
   const saving = useRef(false)
@@ -33,7 +35,7 @@ export function DiaryRegistrationPage({ diary, presetDate }: { diary?: Diary; pr
   const hasChanges = title !== (diary?.title ?? '') || date !== initialDate ||
     content !== (diary?.content ?? '') || weather?.icon !== diary?.weather?.icon ||
     weather?.label !== diary?.weather?.label || mood !== (diary?.mood?.label ?? '') ||
-    place !== (diary?.place ?? '')
+    place !== (diary?.place ?? '') || selectedPlace !== null
 
   useEffect(() => {
     if (!hasChanges) return
@@ -109,6 +111,7 @@ export function DiaryRegistrationPage({ diary, presetDate }: { diary?: Diary; pr
         date,
         content,
         place: place.trim() || null,
+        placeReference: selectedPlace,
         weather: weather ?? null,
         mood: diaryMoods.find(({ label }) => label === mood) ?? (diary?.mood?.label === mood ? diary.mood : null),
       })
@@ -195,14 +198,17 @@ export function DiaryRegistrationPage({ diary, presetDate }: { diary?: Diary; pr
               </div>
             </fieldset>
 
-            <div className="task-field">
+            {diary ? <div className="task-field">
               <label htmlFor="diary-place">장소</label>
               <div className="diary-place-row">
                 <input id="diary-place" name="place" type="text" placeholder="장소 이름 입력" readOnly={saveStatus === 'saving'} value={place}
                   onChange={(event) => setPlace(event.currentTarget.value)} />
                 <button className="more-button diary-form-button" type="button" disabled>장소 검색</button>
               </div>
-            </div>
+            </div> : <DiaryPlaceField selected={selectedPlace} disabled={saveStatus === 'saving'} onSelect={(selection) => {
+              setSelectedPlace(selection)
+              setSaveStatus('idle')
+            }} />}
           </div>
 
           <div className="diary-submit-row">

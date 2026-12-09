@@ -1,9 +1,11 @@
 import { diaryMoods, type Diary } from './diaries'
+import type { DiaryPlaceReference } from './kakaoMaps'
 import { supabase } from './supabase'
 import { weatherTypes } from './weather'
 
 type DiaryFields = Pick<Diary, 'title' | 'date' | 'content'> & {
   place: string | null
+  placeReference: DiaryPlaceReference | null
   weather: NonNullable<Diary['weather']> | null
   mood: NonNullable<Diary['mood']> | null
 }
@@ -13,6 +15,24 @@ type DiaryRow = Pick<Diary, 'title' | 'date' | 'content'> & {
   location: string | null
   weather: string | null
   mood: string | null
+}
+
+type DiaryPlaceRow = {
+  place_id: string | null
+  place_url: string | null
+  place_keyword: string | null
+}
+
+export async function fetchDiaryPlace(userId: string, id: string, signal: AbortSignal) {
+  if (!supabase) throw new Error('Supabase configuration is missing')
+
+  const { data, error } = await supabase.from('diaries')
+    .select('place_id,place_url,place_keyword')
+    .eq('user_id', userId).eq('id', id)
+    .abortSignal(signal).maybeSingle()
+    .overrideTypes<DiaryPlaceRow, { merge: false }>()
+  if (error) throw error
+  return data
 }
 
 export async function fetchDiaries(userId: string, signal: AbortSignal, start?: string, end?: string, limit?: number) {
@@ -42,13 +62,21 @@ export async function fetchDiaries(userId: string, signal: AbortSignal, start?: 
   return diaries
 }
 
-export async function saveDiary(userId: string, id: string | undefined, { place, weather, mood, ...fields }: DiaryFields) {
+export async function saveDiary(userId: string, id: string | undefined, { place, placeReference, weather, mood, ...fields }: DiaryFields) {
   if (!supabase) throw new Error('Supabase configuration is missing')
 
   const values = { ...fields, location: place, weather: weather?.label ?? null, mood: mood?.label ?? null }
   const table = supabase.from('diaries')
   const query = id === undefined
-    ? table.insert({ ...values, user_id: userId })
+    ? table.insert({
+        ...values,
+        user_id: userId,
+        ...(placeReference && {
+          place_id: placeReference.id,
+          place_url: placeReference.url,
+          place_keyword: placeReference.keyword,
+        }),
+      })
     : table.update(values).eq('user_id', userId).eq('id', id)
   const { data, error } = await query.select('id').single().overrideTypes<{ id: string }, { merge: false }>()
   if (error) throw error
