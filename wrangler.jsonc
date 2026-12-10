@@ -1,0 +1,15 @@
+{
+  "name": "my-day",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-10",
+  "observability": {
+    "enabled": false,
+    "redact_query_string": true
+  },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/holidays"]
+  }
+}

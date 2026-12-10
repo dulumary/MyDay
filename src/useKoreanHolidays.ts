@@ -3,47 +3,21 @@ import { useEffect, useState } from 'react'
 type Holidays = ReadonlyMap<string, readonly string[]>
 type CachedHolidays = { expiresAt: number; holidays: Holidays }
 
-const cacheDuration = 24 * 60 * 60 * 1000
+const cacheDuration = 60 * 60 * 1000
 const emptyHolidays: Holidays = new Map()
 const cache = new Map<number, CachedHolidays>()
 const requests = new Map<number, Promise<Holidays>>()
-const koreanNames = new Map([
-  ["New Year's Day", '신정'],
-  ['Lunar New Year', '설날'],
-  ['Independence Movement Day', '삼일절'],
-  ['Labour Day', '노동절'],
-  ["Children's Day", '어린이날'],
-  ["Buddha's Birthday", '부처님오신날'],
-  ['Local Election Day', '전국동시지방선거일'],
-  ['Presidential Election Day', '대통령선거일'],
-  ['National Assembly Election Day', '국회의원선거일'],
-  ['Memorial Day', '현충일'],
-  ['Constitution Day', '제헌절'],
-  ['Liberation Day', '광복절'],
-  ['Chuseok', '추석'],
-  ['National Foundation Day', '개천절'],
-  ['Hangul Day', '한글날'],
-  ['Christmas Day', '성탄절'],
-  ['Temporary Public Holiday', '임시공휴일'],
-])
-
-function koreanName(name: string) {
-  if (/[가-힣]/.test(name)) return name
-  if (/\b(substitute|alternative|observed)\b/i.test(name)) return '대체공휴일'
-  return koreanNames.get(name) ?? '공휴일'
-}
 
 function parseHolidays(data: unknown, year: number): Holidays {
   if (!Array.isArray(data)) throw new Error('Invalid holiday response')
 
   const holidays = new Map<string, string[]>()
   for (const item of data) {
-    if (!item || item.countryCode !== 'KR' || item.nationalHoliday !== true ||
-      !Array.isArray(item.holidayTypes) || !item.holidayTypes.includes('Public') ||
-      typeof item.name !== 'string' || typeof item.date !== 'string' ||
-      !/^\d{4}-\d{2}-\d{2}$/.test(item.date) || item.date.slice(0, 4) !== String(year)) continue
+    if (!item || typeof item.name !== 'string' || !item.name.trim() ||
+      typeof item.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(item.date) ||
+      !item.date.startsWith(`${year}-`)) throw new Error('Invalid holiday entry')
 
-    const name = koreanName(item.name.trim())
+    const name = item.name.trim()
     const names = holidays.get(item.date)
     if (!names) holidays.set(item.date, [name])
     else if (!names.includes(name)) names.push(name)
@@ -63,7 +37,7 @@ function readCache(key: string, year: number): CachedHolidays | undefined {
 }
 
 export async function loadKoreanHolidays(year: number): Promise<Holidays> {
-  const key = `my-day:holidays:v4:KR:${year}`
+  const key = `my-day:holidays:kasi:KR:${year}`
   const cached = cache.get(year)
   if (cached && cached.expiresAt > Date.now()) return cached.holidays
 
@@ -77,12 +51,9 @@ export async function loadKoreanHolidays(year: number): Promise<Holidays> {
   if (pending) return pending
 
   const request = (async () => {
-    const response = await fetch(`https://nagerholidays.com/api/v4/Holidays/KR/${year}`, {
-      cache: 'no-cache',
-    })
-    // The API returns 400 for unsupported years.
-    if (!response.ok && response.status !== 400) return emptyHolidays
-    const data: unknown = response.ok ? await response.json() : []
+    const response = await fetch(`/api/holidays?year=${year}`, { cache: 'no-cache' })
+    if (!response.ok) return emptyHolidays
+    const data: unknown = await response.json()
     const holidays = parseHolidays(data, year)
     const expiresAt = Date.now() + cacheDuration
     cache.set(year, { expiresAt, holidays })
