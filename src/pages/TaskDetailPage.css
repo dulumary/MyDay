@@ -14,7 +14,7 @@
   gap: 12px;
   margin-top: 20px;
 }
-.task-detail-date { padding: 12px 16px; border-radius: 12px; background: #faf7ef; }
+.task-detail-date { padding: 12px 16px; border-radius: 12px; background: var(--canvas); }
 .task-detail-date dt { color: var(--muted); font-size: 14px; }
 .task-detail-date dd { margin-top: 3px; font-weight: 600; }
 .task-detail-notes { grid-column: 1 / -1; margin-top: 8px; }
@@ -42,7 +42,7 @@
   font-size: 20px;
   cursor: pointer;
 }
-.task-detail-more:hover, .task-detail-more[aria-expanded='true'] { background: var(--butter-light); }
+.task-detail-more:hover, .task-detail-more[aria-expanded='true'] { background: var(--accent-light); }
 .task-detail-options {
   position: absolute;
   inset-inline-end: 0;
@@ -53,7 +53,7 @@
   border: 1px solid var(--border);
   border-radius: 10px;
   background: var(--paper);
-  box-shadow: 0 5px 18px #563a1610;
+  box-shadow: 0 5px 18px #27493410;
 }
 .task-detail-options a, .task-detail-options button {
   display: block;
@@ -69,4 +69,4 @@
   cursor: pointer;
 }
 .task-detail-options button { color: #9a372a; }
-.task-detail-options a:hover, .task-detail-options button:hover { background: #faf7ef; }
+.task-detail-options a:hover, .task-detail-options button:hover { background: var(--canvas); }

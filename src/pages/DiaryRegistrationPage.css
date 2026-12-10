@@ -80,7 +80,7 @@
 }
 .diary-mood span { font-size: 24px; }
 .diary-mood[aria-pressed='true'] {
-  border-color: #80581d;
-  background: var(--butter-light);
-  color: #493515;
+  border-color: var(--accent-strong);
+  background: var(--accent-light);
+  color: var(--accent-ink);
 }

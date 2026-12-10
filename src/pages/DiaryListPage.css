@@ -16,7 +16,7 @@
   overflow-wrap: anywhere;
 }
 
-.diary-entry:hover, .diary-entry:focus-visible { border-color: var(--butter); }
+.diary-entry:hover, .diary-entry:focus-visible { border-color: var(--accent); }
 
 .diary-preview {
   display: -webkit-box;

@@ -1,12 +1,15 @@
 ﻿:root {
   font: 16px/1.55 'Segoe UI', 'Malgun Gothic', system-ui, sans-serif;
-  color: #35281e;
-  background: #faf7ef;
-  --paper: #fffefa;
-  --muted: #736457;
-  --border: #ede5d7;
-  --butter: #f7dc83;
-  --butter-light: #fff1bd;
+  color: #203628;
+  background: var(--canvas);
+  --canvas: #f4f8f3;
+  --accent-ink: #214831;
+  --accent-strong: #2b6944;
+  --paper: #fcfefb;
+  --muted: #52685a;
+  --border: #dce8dc;
+  --accent: #a3d5b2;
+  --accent-light: #d8efdf;
 }
 
 * { box-sizing: border-box; }

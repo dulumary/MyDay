@@ -26,7 +26,7 @@
 .diary-detail-place {
   padding: 16px;
   border-radius: 12px;
-  background: #faf7ef;
+  background: var(--canvas);
   overflow-wrap: anywhere;
 }
 
@@ -63,7 +63,7 @@
   white-space: nowrap;
 }
 
-.diary-detail-navigation a[href]:is(:hover, :focus-visible) { color: #72501d; }
+.diary-detail-navigation a[href]:is(:hover, :focus-visible) { color: var(--accent-strong); }
 .diary-detail-navigation a[href]:focus-visible,
 .diary-detail-navigation .diary-navigation-next[href]:hover {
   text-decoration: underline;
@@ -73,7 +73,7 @@
 .diary-navigation-previous { justify-self: start; }
 .diary-navigation-previous svg { transform: rotate(180deg); }
 .diary-navigation-next { justify-self: end; }
-.diary-detail-navigation .diary-navigation-list { color: #72501d; font-weight: 600; }
+.diary-detail-navigation .diary-navigation-list { color: var(--accent-strong); font-weight: 600; }
 .diary-detail-button { padding: 8px 12px; font-size: 14px; text-decoration: none; }
 .diary-detail-button:not(:disabled) { cursor: pointer; }
 .diary-detail-button:disabled { cursor: default; opacity: 0.55; }
@@ -81,7 +81,7 @@
 .diary-delete-button:hover { background: #fff2ee; }
 
 .diary-delete-dialog { width: min(420px, calc(100% - 32px)); color: inherit; }
-.diary-delete-dialog::backdrop { background: #35281e66; }
+.diary-delete-dialog::backdrop { background: #20362866; }
 .diary-delete-dialog p { margin-top: 8px; }
 .diary-delete-dialog .diary-detail-actions { justify-content: flex-end; margin-top: 20px; }
 

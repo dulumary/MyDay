@@ -18,8 +18,8 @@
 }
 
 .task-filters button[aria-pressed='true'] {
-  background: var(--butter-light);
-  color: #493515;
+  background: var(--accent-light);
+  color: var(--accent-ink);
 }
 
 .task-filters button { cursor: pointer; }
@@ -40,7 +40,7 @@
   gap: 12px;
   padding: 14px;
   border-radius: 12px;
-  background: #faf7ef;
+  background: var(--canvas);
 }
 
 .task-row h3 { font-size: 17px; overflow-wrap: anywhere; }
